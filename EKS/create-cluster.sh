@@ -27,3 +27,17 @@ terraform init
 terraform apply -auto-approve 
 echo
 echo " OIDC & IRSA creation completed!"
+
+echo "--------------------------------------------"
+echo "Step-4 : LB controller install"
+cd ../06_Load_Balancer_controller
+terraform init 
+terraform apply -auto-approve 
+echo 
+
+echo "-----------------------------------------------" 
+echo "Step-5 : Install external DNS" 
+cd ../07_externaldns-install
+terraform init 
+terraform apply -auto-approve 
+echo "------------------------------------------------" 
