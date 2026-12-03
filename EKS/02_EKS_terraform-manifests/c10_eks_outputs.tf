@@ -88,3 +88,15 @@ output "cluster_iam_role_name" {
   description = "IAM role name of the EKS cluster."
   value       = aws_iam_role.eks_cluster.name
 }
+
+
+output "eks_private_subnets" {
+  description = " Private subnet" 
+  value = data.terraform_remote_state.vpc.outputs.private_subnet_ids
+} 
+output "eks_public_subnets" {
+  value = data.terraform_remote_state.vpc.outputs.public_subnet_ids
+}
+
+
+
