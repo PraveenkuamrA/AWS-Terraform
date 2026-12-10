@@ -3,15 +3,15 @@
 # -------------------------------------------------------------------
 
 resource "aws_ec2_tag" "eks_subnet_tag_public_elb" {
-  for_each    = toset(data.terraform_remote_state.vpc.outputs.public_subnet_ids)
-  resource_id = each.value
+  count    = length(var.public_subnet_ids)
+  resource_id = var.public_subnet_ids[count.index]
   key         = "kubernetes.io/role/elb"
   value       = "1"
 }
 
 resource "aws_ec2_tag" "eks_subnet_tag_public_cluster" {
-  for_each    = toset(data.terraform_remote_state.vpc.outputs.public_subnet_ids)
-  resource_id = each.value
+  count = length(var.public_subnet_ids)
+  resource_id = var.public_subnet_ids[count.index]
   key         = "kubernetes.io/cluster/${local.eks_cluster_name}"
   value       = "shared"
 }
@@ -21,15 +21,15 @@ resource "aws_ec2_tag" "eks_subnet_tag_public_cluster" {
 # -------------------------------------------------------------------
 
 resource "aws_ec2_tag" "eks_subnet_tag_private_elb" {
-  for_each    = toset(data.terraform_remote_state.vpc.outputs.private_subnet_ids)
-  resource_id = each.value
+  count  = length(var.private_subnet_ids)
+  resource_id = var.private_subnet_ids[count.index]
   key         = "kubernetes.io/role/internal-elb"
   value       = "1"
 }
 
 resource "aws_ec2_tag" "eks_subnet_tag_private_cluster" {
-  for_each    = toset(data.terraform_remote_state.vpc.outputs.private_subnet_ids)
-  resource_id = each.value
+  count    = length(var.private_subnet_ids)
+  resource_id = var.private_subnet_ids[count.index]
   key         = "kubernetes.io/cluster/${local.eks_cluster_name}"
   value       = "shared"
 }

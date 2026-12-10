@@ -1,9 +1,11 @@
+/*
 data "OIDC" "aws_iam_openid_connect_provider_arn" {
   name = var.aws_iam_openid_connect_provider_arn
 }
 data "oidc_extract_arn" "aws_iam_openid_connect_provider_extract_from_arn" {
   name = var.aws_iam_openid_connect_provider_extract_from_arn
 }
+*/
 
 # Resource: Create AWS Load Balancer Controller IAM Policy 
 resource "aws_iam_policy" "lbc_iam_policy" {
@@ -29,12 +31,12 @@ resource "aws_iam_role" "lbc_iam_role" {
         Effect = "Allow"
         Sid    = ""
         Principal = {
-          Federated = "${data.OIDC.aws_iam_openid_connect_provider_arn}"
+          Federated = "${var.aws_iam_openid_connect_provider_arn}"
         }
         Condition = {
           StringEquals = {
-            "${data.oidc_extract_arn.aws_iam_openid_connect_provider_extract_from_arn}:aud": "sts.amazonaws.com",            
-            "${data.oidc_extract_arn.aws_iam_openid_connect_provider_extract_from_arn}:sub": "system:serviceaccount:kube-system:aws-load-balancer-controller"
+            "${var.aws_iam_openid_connect_provider_extract_from_arn}:aud": "sts.amazonaws.com",            
+            "${var.aws_iam_openid_connect_provider_extract_from_arn}:sub": "system:serviceaccount:kube-system:aws-load-balancer-controller"
           }
         }        
       },

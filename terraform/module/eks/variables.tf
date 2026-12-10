@@ -35,6 +35,15 @@ variable "subnet_ids" {
   type        = list(string)
 }
 
+variable "public_subnet_ids" {
+  description = " Public subnet"
+  type        = list(string)
+}
+
+variable "private_subnet_ids" {
+  description = " Private subnet"
+  type        = list(string)
+}
 
 # --------------------------------------------------------
 # EKS Cluster Configuration

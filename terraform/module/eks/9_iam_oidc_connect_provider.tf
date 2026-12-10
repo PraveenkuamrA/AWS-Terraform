@@ -8,10 +8,7 @@ resource "aws_iam_openid_connect_provider" "oidc_provider" {
   thumbprint_list = [var.eks_oidc_root_ca_thumbprint]
   url             = aws_eks_cluster.main.identity[0].oidc[0].issuer
 
-  tags = merge(
-    {
-      Name = "${var.cluster_name}-eks-irsa"
-    },
-    local.common_tags
-  )
+  tags = {
+      Name = "eks-irsa"
+    }
 }
