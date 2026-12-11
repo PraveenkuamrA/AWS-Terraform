@@ -15,7 +15,9 @@ module "vpc" {
 
 module "eks" {
   source = "../../module/eks"
-
+  depends_on = [
+    module.vpc
+  ]
   #project            = local.project
   #env                = local.env
 
@@ -62,11 +64,17 @@ module "load_balancer" {
 }
 
 module "argo_cd" {
+  #source = "../../module/argo_cd"
   source = "../../module/argo_cd"
   # project            = local.project
   #env                = local.env
 
-  eks_name = module.eks.eks_cluster_name
+
+  eks_cluster_id                          = module.eks.eks_cluster_id
+  eks_cluster_endpoint                    = module.eks.eks_cluster_endpoint
+  eks_cluster_certificate_authority_data  = module.eks.eks_cluster_certificate_authority_data
+  eks_name                                = module.eks.eks_cluster_name
+  alb_controller_ready = module.load_balancer.alb_controller_ready 
 }
 
 
