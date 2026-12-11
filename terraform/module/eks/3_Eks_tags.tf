@@ -1,3 +1,4 @@
+/*
 # -------------------------------------------------------------------
 # Public Subnet Tags for EKS Load Balancer Support
 # -------------------------------------------------------------------
@@ -34,4 +35,4 @@ resource "aws_ec2_tag" "eks_subnet_tag_private_cluster" {
   value       = "shared"
 }
 
-
+*/

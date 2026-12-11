@@ -3,6 +3,7 @@ data "aws_eks_cluster_auth" "main" {
 }
 
 resource "helm_release" "argocd" {
+
  name       = "argocd"
  repository = "https://argoproj.github.io/argo-helm"
  chart      = "argo-cd"
@@ -13,13 +14,13 @@ resource "helm_release" "argocd" {
  create_namespace = true
 
  set {
-   name  = "server.service.type"
-   value = "LoadBalancer"
- }
+    name  = "server.service.type"
+    value = "ClusterIP"
+  }
 
  set {
-   name  = "server.service.annotations.service\\.beta\\.kubernetes\\.io/aws-load-balancer-type"
-   value = "nlb"
+  name  = "configs.params.server\\.insecure"
+  value = "true"
  }
 }
 

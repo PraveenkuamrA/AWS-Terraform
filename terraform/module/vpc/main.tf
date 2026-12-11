@@ -1,3 +1,7 @@
+variable "cluster_name" {
+  default = "demo-dev-eksdemo1"
+}
+
 resource "aws_vpc" "main" {
   cidr_block           = var.vpc_cidr
   enable_dns_hostnames = true
@@ -19,10 +23,19 @@ resource "aws_subnet" "public" {
   cidr_block              = each.value
   availability_zone       = each.key
   map_public_ip_on_launch = true
-
+  /*
   tags = merge(var.tags, {
     Name = "${var.environment_name}-public-${each.key}"
   })
+  */
+  tags = {
+    Name      = "dev-public-${each.key}"
+    Terraform = "true"
+
+    "kubernetes.io/role/elb" = "1"
+
+    "kubernetes.io/cluster/${var.cluster_name}" = "shared"
+  }
 }
 
 resource "aws_subnet" "private" {
@@ -30,9 +43,18 @@ resource "aws_subnet" "private" {
   vpc_id            = aws_vpc.main.id
   cidr_block        = each.value
   availability_zone = each.key
+  /*
   tags = merge(var.tags, {
     Name = "${var.environment_name}-private-${each.key}"
-  })
+  }) */
+  tags = {
+    Name      = "dev-private-${each.key}"
+    Terraform = "true"
+
+    "kubernetes.io/role/internal-elb" = "1"
+
+    "kubernetes.io/cluster/${var.cluster_name}" = "shared"
+  }
 }
 
 resource "aws_eip" "nat" {
