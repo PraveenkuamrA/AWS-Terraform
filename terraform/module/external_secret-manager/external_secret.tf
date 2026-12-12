@@ -1,0 +1,117 @@
+# ==========================================
+# RDS Database Credentials
+# ==========================================
+
+resource "kubernetes_manifest" "db_credentials" {
+  manifest = {
+    apiVersion = "external-secrets.io/v1"
+    kind       = "ExternalSecret"
+
+    metadata = {
+      name      = "db-credentials"
+      namespace = "dev"
+    }
+
+    spec = {
+      refreshInterval = "1h"
+
+      secretStoreRef = {
+        name = "aws-secrets-manager"
+        kind = "ClusterSecretStore"
+      }
+
+      target = {
+        name           = "db-credentials"
+        creationPolicy = "Owner"
+      }
+
+      data = [
+        {
+          secretKey = "DB_USERNAME"
+          remoteRef = {
+            key      = "/pharma/dev/db-credentials"
+            property = "username"
+          }
+        },
+        {
+          secretKey = "DB_PASSWORD"
+          remoteRef = {
+            key      = "/pharma/dev/db-credentials"
+            property = "password"
+          }
+        },
+        {
+          secretKey = "SPRING_DATASOURCE_USERNAME"
+          remoteRef = {
+            key      = "/pharma/dev/db-credentials"
+            property = "username"
+          }
+        },
+        {
+          secretKey = "SPRING_DATASOURCE_PASSWORD"
+          remoteRef = {
+            key      = "/pharma/dev/db-credentials"
+            property = "password"
+          }
+        },
+        {
+          secretKey = "DB_HOST"
+          remoteRef = {
+            key      = "/pharma/dev/db-credentials"
+            property = "host"
+          }
+        }
+      ]
+    }
+  }
+
+  depends_on = [
+    kubernetes_manifest.aws_secrets_manager
+  ]
+}
+
+
+# ==========================================
+# JWT Secret
+# ==========================================
+
+resource "kubernetes_manifest" "jwt_secret" {
+  manifest = {
+    apiVersion = "external-secrets.io/v1"
+    kind       = "ExternalSecret"
+
+    metadata = {
+      name      = "jwt-secret"
+      namespace = "dev"
+    }
+
+    spec = {
+      refreshInterval = "1h"
+
+      secretStoreRef = {
+        name = "aws-secrets-manager"
+        kind = "ClusterSecretStore"
+      }
+
+      target = {
+        name           = "jwt-secret"
+        creationPolicy = "Owner"
+      }
+
+      data = [
+        {
+          secretKey = "JWT_SECRET"
+
+          remoteRef = {
+            key      = "/pharma/dev/jwt-secret"
+            property = "secret"
+          }
+        }
+      ]
+    }
+  }
+
+  depends_on = [
+    kubernetes_manifest.aws_secrets_manager
+  ]
+}
