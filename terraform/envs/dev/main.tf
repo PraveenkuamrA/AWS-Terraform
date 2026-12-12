@@ -1,3 +1,9 @@
+locals {
+  project = "pharma"
+  env     = "dev"
+  region  = "us-east-1"
+}
+
 data "aws_caller_identity" "current" {}
 
 
@@ -77,4 +83,25 @@ module "argo_cd" {
   alb_controller_ready = module.load_balancer.alb_controller_ready 
 }
 
+module "rds" {
+  source = "../../module/rds"
 
+  project                    = local.project
+  env                        = local.env
+  username                   = "pharmaadmin"
+  password                   = var.db_password
+  vpc_id                     = module.vpc.vpc_id
+  private_subnet_ids       = module.vpc.private_subnet_ids
+  eks_node_security_group_id = module.eks.node_security_group_id
+}
+
+module "secrets_manager" {
+  source = "../../module/aws_secrets_manager"
+
+  project     = local.project
+  env         = local.env
+  db_username = "pharmaadmin"
+  db_password = var.db_password
+  db_host     = module.rds.db_instance_address
+  jwt_secret  = var.jwt_secret
+}
